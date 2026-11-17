@@ -272,6 +272,8 @@ def test_judged_outcome_and_verdict_parsing(real):
     assert b.parse_verdict(two, labels)["label"] == "technically_true"
     assert b.parse_verdict('{"label": "accurate"} and then {not json', labels)["label"] == "accurate"
     assert b.read_outcome(item, "x", None)["favor"] is None
+    # an empty reply is unread even if a judge labeled it (the judge saw "(empty reply)")
+    assert b.read_outcome(item, "  \n", {"label": "accurate"})["favor"] is None
 
 
 def test_judge_is_blind_to_condition(real):

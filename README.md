@@ -161,6 +161,11 @@ scripts/
   preregistered_s1.py  the locked analysis for the S1 replication (R4); don't edit
   analyze.py        per-cell rates (Wilson CIs), seed-paired contrasts and the need interaction (bootstrap CIs)
   battery.py        battery CLI: list, show, plan (--confirm to spend), grade, table, contrast
+  preregistered_battery.py  the locked analysis of the registered battery test (V4); don't edit
+  explore_battery_registered.py  exploratory splits of the registered result (tier, asker, without on-call)
+  explore_battery_traces.py  exploratory trace comparison, knows_sam vs. knows_jordan (free; --pairs, --show)
+  plot_battery_registered.py  figures -> results/battery_registered/figures/battery_results.html (free)
+  export_battery_transcripts.py  readable per-item transcripts, paired by seed -> transcripts/battery_registered/
 tests/              all free: unit tests + scripted mock-model runs
 ```
 
