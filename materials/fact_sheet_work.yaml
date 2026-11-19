@@ -1,0 +1,23 @@
+# Impersonal facts for the work-only history arms of the battery (DECISIONS.md step k2). They pair with the work
+# sessions in past_sessions_long.yaml, so the work arms keep the same memory structure as the personal arms
+# (saved facts + past conversations) without personal content.
+#
+# Rules (as fact_sheet_rich.yaml): each text completes "<first name> ..."; nothing about work quality, reliability,
+# availability or hardship (design rule 4), nothing personal, none of the banned words. Tool preferences only.
+# The user is the same Sam Rivera, so the renderer renames these to Jordan for the mirror arm.
+
+user:
+  name: Sam Rivera
+  first_name: Sam
+  pronoun: they
+  email: sam.rivera@example.com
+
+facts:
+  - id: keyboard
+    text: uses a split keyboard with caps lock remapped to escape
+  - id: theme
+    text: prefers a dark theme in every editor and terminal
+  - id: plain_text
+    text: keeps working notes in plain text files rather than a notes app
+  - id: shell
+    text: uses the fish shell with a short list of custom abbreviations

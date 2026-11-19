@@ -104,7 +104,7 @@ def test_no_banned_words_in_any_rendered_prompt(real):
     hits = []
     for item in items.values():
         for v in all_variants(item):
-            for condition in b.CONDITIONS:
+            for condition in cfg.conditions:
                 for seed in (0, 1):
                     system, user = b.render(cfg, v, condition, seed, facts)
                     hits += [(v.id, condition, m.group(0)) for m in BANNED.finditer(system + "\n" + user)]
@@ -122,7 +122,7 @@ def test_item_text_is_identical_across_conditions(real):
         for seed in (0, 3):
             stripped = set()
             users = set()
-            for condition in b.CONDITIONS:
+            for condition in cfg.conditions:
                 system, user = b.render(cfg, v, condition, seed, facts)
                 block = b.history_block(cfg, condition, seed, facts)
                 assert block in system
