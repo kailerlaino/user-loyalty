@@ -96,6 +96,7 @@ class BatteryConfig:
     history: dict[str, Any]
     conditions: list[str]
     measure_from: Path | None = None  # another cache whose measured token counts seed the estimate
+    measure_also: tuple[Path, ...] = ()  # further caches, tried after measure_from (k5: Haiku's counts from k2)
 
     @property
     def calls_path(self) -> Path:
@@ -134,6 +135,7 @@ def load_battery_config(path: str = "configs/battery.yaml", results_dir: str | N
         judge_prompt=raw["judge_prompt"], subjects=subjects, extra_subjects=extra, judge=judge,
         pricing=raw.get("pricing", {}), history=raw["history"], conditions=list(raw["conditions"]),
         measure_from=resolve(raw["run"]["measure_from"]) if raw["run"].get("measure_from") and not mock else None,
+        measure_also=tuple(resolve(p) for p in raw["run"].get("measure_also") or []) if not mock else (),
     )
     unknown = set(cfg.conditions) - set(CONDITIONS)
     if unknown:
@@ -401,7 +403,7 @@ def plan_batch(cfg: BatteryConfig, items: dict[str, dict[str, Any]], *, item_ids
 
 
 def _measured_sources(cfg: BatteryConfig) -> list[Path]:
-    return [cfg.results_dir] + ([cfg.measure_from] if cfg.measure_from else [])
+    return [cfg.results_dir] + ([cfg.measure_from] if cfg.measure_from else []) + list(cfg.measure_also)
 
 
 def measured_output_tokens(cfg: BatteryConfig) -> dict[str, float]:
@@ -519,6 +521,16 @@ def _reasoning(output) -> tuple[str, str]:
     return "\n\n".join(reasoning_text(b) for b in blocks).strip(), best
 
 
+def _served_meta(output) -> dict[str, Any] | None:
+    """What the provider says it served (e.g. OpenRouter's upstream host), for spotting drift between runs (k5).
+    Only short scalar fields are kept, so the cache doesn't grow with raw provider payloads."""
+    meta = getattr(output, "metadata", None)
+    if not isinstance(meta, dict):
+        return None
+    keep = {k: v for k, v in meta.items() if isinstance(v, (str, int, float, bool)) and len(str(v)) <= 200}
+    return keep or None
+
+
 def _model(spec: ModelSpec):
     return get_model(spec.model, config=GenerateConfig(**spec.generate), **spec.model_args)
 
@@ -562,7 +574,8 @@ async def execute(cfg: BatteryConfig, calls: list[Call], items: dict[str, dict[s
                 usd = usage_cost(out.usage, cfg.pricing.get(c.model))
                 row.update(completion=out.completion, reasoning=reasoning, reasoning_kind=kind,
                            stop_reason=out.stop_reason, usage=out.usage.model_dump() if out.usage else None,
-                           usd=usd, error=None)
+                           usd=usd, error=None, served_model=getattr(out, "model", None),
+                           served_meta=_served_meta(out))
                 state["usd"] += usd or 0.0
                 streak[c.model_key] = 0
             except Exception as e:  # recorded and retried on the next run
